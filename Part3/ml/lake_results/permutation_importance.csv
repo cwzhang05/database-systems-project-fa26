@@ -1,0 +1,14 @@
+indicatorid,indicator,importance_r2_drop,std
+PLACES_FOODINSECU,Food insecurity in the past 12 months,0.0814,0.0031
+PLACES_LPA,No leisure-time physical activity among adults,0.0616,0.0029
+PLACES_BPHIGH,High blood pressure among adults,0.0455,0.0025
+PLACES_BINGE,Binge drinking among adults,0.0367,0.0024
+CHR_MEDIAN_INCOME,Median household income,0.0312,0.0021
+PLACES_DEPRESSION,Depression among adults,0.031,0.0013
+PLACES_OBESITY,Obesity among adults,0.0236,0.0015
+PLACES_SLEEP,Short sleep duration among adults,0.0213,0.0018
+CHR_PCT_65PLUS,Percent of population aged 65 and older,0.0181,0.0014
+PLACES_CSMOKING,Current cigarette smoking among adults,0.0144,0.0013
+PLACES_HIGHCHOL,High cholesterol among adults screened,0.0029,0.0005
+CHR_PCT_RURAL,Percent of population living in rural areas,0.0019,0.0003
+PLACES_MHLTH,Frequent mental distress among adults,0.0013,0.0003

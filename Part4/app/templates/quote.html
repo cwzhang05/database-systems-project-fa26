@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% block title %}New quote{% endblock %}{% block body %}
+<h1>Apply for insurance</h1>
+<form id="quote" method="post" action="{{ url_for('new_quote') }}" enctype="multipart/form-data">
+<div class="grid"><div class="card"><h2>1. Product</h2>
+<label for="product">Plan</label><select name="product" id="product">{% for p in plans %}<option value="{{ p.productid }}">{{ p.plancode }} &ndash; {{ p.productname }} ({{ p.baseannualrate|usd }} per $1,000)</option>{% endfor %}</select>
+<label>Riders</label>{% for p in plans %}<div class="riders" data-plan="{{ p.productid }}">{% for r in p.riders %}<label class="inline"><input type="checkbox" name="riders" value="{{ r.productid }}"> {{ r.productname }} ({{ r.baseannualrate|usd }})</label>{% else %}<small>No riders for this plan.</small>{% endfor %}</div>{% endfor %}
+<label for="coverage">Coverage amount ($)</label><input id="coverage" name="coverage" type="number" min="5000" max="500000" step="1000" value="50000" required>
+<label for="payment">Payment mode</label><select id="payment" name="payment">{% for m in payments %}<option>{{ m }}</option>{% endfor %}</select></div>
+<div class="card"><h2>2. Insured person (synthetic data only)</h2>
+<div class="grid" style="margin:0"><div><label for="first">First name</label><input id="first" name="first" maxlength="50" required></div><div><label for="last">Last name</label><input id="last" name="last" maxlength="50" required></div></div>
+<label for="dob">Date of birth</label><input id="dob" name="dob" type="date" required>
+<label for="gender">Gender</label><select id="gender" name="gender"><option value="F">Female</option><option value="M">Male</option></select>
+<label for="zip">ZIP code</label><input id="zip" name="zip" pattern="[0-9]{5}" required></div></div>
+<div class="card"><h2>3. Underwriting questionnaire</h2><label for="document">PDF with a text layer, or a text file</label><input id="document" name="document" type="file" accept=".pdf,.txt">
+<label for="text">or the text of the questionnaire</label><textarea id="text" name="text"></textarea>
+<button{{ ' disabled' if role != 'customer' }}>Get a quote</button>{% if role != 'customer' %} <small>Switch to the role Customer to apply.</small>{% endif %}</div></form>
+<script>const sel=document.getElementById('product');function show(){document.querySelectorAll('.riders').forEach(d=>{const on=d.dataset.plan===sel.value;d.hidden=!on;if(!on)d.querySelectorAll('input').forEach(i=>i.checked=false)})}sel.addEventListener('change',show);show()</script>
+{% endblock %}

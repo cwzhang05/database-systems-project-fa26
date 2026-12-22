@@ -1,0 +1,79 @@
+{
+ "baseline": {
+  "auc": 0.7686,
+  "gender_ratio": 0.812,
+  "review_rate_gender": {
+   "F": 0.0897,
+   "M": 0.1105
+  },
+  "review_rate_age": {
+   "18-34": 0.0182,
+   "35-49": 0.0591,
+   "50-64": 0.1767,
+   "65+": 0.322
+  }
+ },
+ "batches": [
+  {
+   "batch": 1,
+   "auc": 0.769,
+   "gender_ratio": 0.802,
+   "passed": true
+  },
+  {
+   "batch": 2,
+   "auc": 0.7686,
+   "gender_ratio": 0.82,
+   "passed": true
+  },
+  {
+   "batch": 3,
+   "auc": 0.7688,
+   "gender_ratio": 0.793,
+   "passed": false
+  },
+  {
+   "batch": 4,
+   "auc": 0.7688,
+   "gender_ratio": 0.802,
+   "passed": true
+  },
+  {
+   "batch": 5,
+   "auc": 0.7688,
+   "gender_ratio": 0.812,
+   "passed": true
+  },
+  {
+   "batch": 6,
+   "auc": 0.7685,
+   "gender_ratio": 0.812,
+   "passed": true
+  },
+  {
+   "batch": 7,
+   "auc": 0.7686,
+   "gender_ratio": 0.793,
+   "passed": false
+  },
+  {
+   "batch": 8,
+   "auc": 0.7689,
+   "gender_ratio": 0.802,
+   "passed": true
+  },
+  {
+   "batch": 9,
+   "auc": 0.769,
+   "gender_ratio": 0.812,
+   "passed": true
+  },
+  {
+   "batch": 10,
+   "auc": 0.7684,
+   "gender_ratio": 0.793,
+   "passed": false
+  }
+ ],
+ "passed": 7
+}

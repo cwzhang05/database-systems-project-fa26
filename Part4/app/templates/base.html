@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}PolicyFlow{% endblock %}</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head><body>
+<header><div><strong>PolicyFlow</strong><small>Quote-to-policy application</small></div>
+<nav><a href="{{ url_for('home') }}">New quote</a><a href="{{ url_for('worklist') }}">Work list</a><a href="{{ url_for('catalog') }}">Product catalog</a><a href="{{ url_for('models') }}">Models</a></nav>
+<form method="post" action="{{ url_for('switch_role') }}"><input type="hidden" name="next" value="{{ request.path if request.method == 'GET' else '/' }}"><span>Role</span>
+<select name="role" id="role">{% for k, v in roles.items() %}<option value="{{ k }}"{{ ' selected' if k == role }}>{{ v }}</option>{% endfor %}</select><button id="switch">Switch</button></form></header>
+<main>{% for m in get_flashed_messages() %}<div class="notice flash">{{ m }}</div>{% endfor %}{% block body %}{% endblock %}</main>
+<footer>NYU CSCI-GA 2433 &middot; synthetic data only &middot; database: {{ database }}</footer></body></html>

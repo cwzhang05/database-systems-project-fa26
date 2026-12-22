@@ -1,0 +1,92 @@
+{
+  "data": {
+    "source": "Part II curated lake (CDC PLACES 2023, CHR 2024 release, EPA AQS 2023)",
+    "counties": 2956,
+    "states": 49,
+    "features": [
+      "PLACES_CSMOKING",
+      "PLACES_BINGE",
+      "PLACES_LPA",
+      "PLACES_FOODINSECU",
+      "PLACES_MHLTH",
+      "PLACES_DEPRESSION",
+      "PLACES_SLEEP",
+      "PLACES_OBESITY",
+      "PLACES_BPHIGH",
+      "PLACES_HIGHCHOL",
+      "CHR_PCT_65PLUS",
+      "CHR_MEDIAN_INCOME",
+      "CHR_PCT_RURAL"
+    ],
+    "excluded": {
+      "EPA_MEDIAN_AQI": "monitor coverage 964 of 2,956 counties (70 % missing)"
+    },
+    "missing_share": {
+      "PLACES_CSMOKING": 0.0,
+      "PLACES_BINGE": 0.0,
+      "PLACES_LPA": 0.0,
+      "PLACES_FOODINSECU": 0.2223,
+      "PLACES_MHLTH": 0.0,
+      "PLACES_DEPRESSION": 0.0,
+      "PLACES_SLEEP": 0.0,
+      "PLACES_OBESITY": 0.0,
+      "PLACES_BPHIGH": 0.0,
+      "PLACES_HIGHCHOL": 0.0,
+      "CHR_PCT_65PLUS": 0.003,
+      "CHR_MEDIAN_INCOME": 0.0034,
+      "CHR_PCT_RURAL": 0.003
+    }
+  },
+  "validation": "5-fold GroupKFold by state (out-of-fold predictions)",
+  "pca": {
+    "components_kept": 5,
+    "variance_explained": 0.8651,
+    "explained_variance_ratio": [
+      0.5097,
+      0.1542,
+      0.0935,
+      0.0609,
+      0.0467
+    ],
+    "key_indicators": [
+      "PLACES_BPHIGH",
+      "CHR_PCT_65PLUS",
+      "PLACES_DEPRESSION",
+      "PLACES_BINGE",
+      "PLACES_HIGHCHOL"
+    ]
+  },
+  "best_model": {
+    "name": "PCA regression (5 components)",
+    "r2": 0.865,
+    "rmse": 0.8558,
+    "mae": 0.6063
+  },
+  "key_indicator_model": {
+    "name": "Linear regression (5 key indicators)",
+    "r2": 0.7698,
+    "rmse": 1.1178
+  },
+  "tier_shares": {
+    "High": 986,
+    "Low": 985,
+    "Medium": 985
+  },
+  "segments": {
+    "k": 4,
+    "silhouette": {
+      "3": 0.2231,
+      "4": 0.2338,
+      "5": 0.2281,
+      "6": 0.2136
+    }
+  },
+  "risk_tier_cutoffs_pct": [
+    10.06,
+    11.85
+  ],
+  "model_versions": [
+    "county-diab-v1.0",
+    "county-segment-v1.0"
+  ]
+}

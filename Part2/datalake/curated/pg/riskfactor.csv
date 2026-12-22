@@ -1,0 +1,16 @@
+RiskFactorCode,FactorName,FactorCategory
+INACTIVITY,Insufficient physical exercise,Changeable
+DIET,Unhealthy eating habit,Changeable
+SMOKING,Smoking,Changeable
+DRINKING,Drinking,Changeable
+EMOTION,Unstable emotion status,Changeable
+AGE,Age,Unchangeable
+GENDER,Gender,Unchangeable
+HEREDITY,Heredity,Unchangeable
+COUNTRY,Country,HardToChange
+LIVING_STD,Living standard,HardToChange
+SLEEP,Burn the midnight oil (short sleep),Changeable
+GLOBALIZATION,Globalization,SocialEnvironmental
+URBANIZATION,Urbanization,SocialEnvironmental
+AGING,Population aging,SocialEnvironmental
+AIRPOLL,Air pollution (other factor),Other

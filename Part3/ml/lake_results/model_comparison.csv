@@ -1,0 +1,5 @@
+model,r2,rmse,mae
+Linear regression (13 indicators),0.7649,1.1296,0.7574
+Linear regression (5 key indicators),0.7698,1.1178,0.7783
+PCA regression (5 components),0.865,0.8558,0.6063
+Random forest (13 indicators),0.8326,0.9532,0.601

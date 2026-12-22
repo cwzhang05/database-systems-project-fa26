@@ -1,0 +1,7 @@
+DiseaseCode,DiseaseName,ICD10Range
+HLIP,Hyperlipemia,E78
+CVD,Cardiovascular disease,I00-I99
+DIAB,Diabetes,E10-E14
+OBES,Obesity,E66
+CANC,Tumor (cancer),C00-D49
+CRD,Chronic respiratory disease,J40-J47

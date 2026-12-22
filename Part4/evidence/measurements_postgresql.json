@@ -1,0 +1,132 @@
+{
+ "database": "postgresql",
+ "contracts": 20000,
+ "rows": {
+  "party": 20000,
+  "billingaccount": 20000,
+  "contract": 20000,
+  "contractparty": 20000,
+  "contractbenefit": 20000,
+  "quoteline": 20000,
+  "document": 20000,
+  "quoteapplication": 20000,
+  "underwriting_score": 100000,
+  "workflowevent": 40099
+ },
+ "load_seconds": 14.1,
+ "version": "16.2",
+ "open_quotes": 1895,
+ "queries": {
+  "worklist_lazy": {
+   "ms": 27.29,
+   "statements": 52
+  },
+  "worklist_history": {
+   "ms": 24.05,
+   "statements": 1
+  },
+  "worklist_final": {
+   "ms": 4.88,
+   "statements": 1
+  },
+  "detail_lazy": {
+   "ms": 9.84,
+   "statements": 16
+  },
+  "detail_final": {
+   "ms": 8.95,
+   "statements": 8
+  },
+  "county_base": {
+   "ms": 0.81,
+   "statements": 1
+  },
+  "county_view": {
+   "ms": 0.41,
+   "statements": 1
+  },
+  "index_without": {
+   "ms": 4.08,
+   "statements": 1
+  },
+  "index_with": {
+   "ms": 3.3,
+   "statements": 1
+  }
+ },
+ "plan_history": [
+  "Limit (actual rows=50 loops=1)",
+  "  Buffers: shared hit=16388",
+  "  ->  Sort (actual rows=50 loops=1)",
+  "        Sort Key: underwriting_score_1.reviewflag DESC, contract.quotedate, contract.contractid",
+  "        Sort Method: top-N heapsort  Memory: 35kB",
+  "        Buffers: shared hit=16388",
+  "        ->  Hash Join (actual rows=1895 loops=1)",
+  "              Hash Cond: ((SubPlan 1) = underwriting_score_1.scoreid)",
+  "              Buffers: shared hit=16380",
+  "              ->  Hash Join (actual rows=1895 loops=1)",
+  "                    Hash Cond: (contract.productid = product.productid)",
+  "                    Buffers: shared hit=266",
+  "                    ->  Bitmap Heap Scan on contract (actual rows=1895 loops=1)",
+  "                          Recheck Cond: ((status)::text = 'Quoted'::text)",
+  "                          Heap Blocks: exact=247",
+  "                          Buffers: shared hit=265",
+  "                          ->  Bitmap Index Scan on ix_contract_quoted (actual rows=1895 loops=1)",
+  "                                Buffers: shared hit=18",
+  "                    ->  Hash (actual rows=5 loops=1)",
+  "                          Buckets: 1024  Batches: 1  Memory Usage: 9kB",
+  "                          Buffers: shared hit=1",
+  "                          ->  Seq Scan on product (actual rows=5 loops=1)",
+  "                                Buffers: shared hit=1",
+  "              ->  Hash (actual rows=100000 loops=1)",
+  "                    Buckets: 131072  Batches: 1  Memory Usage: 5712kB",
+  "                    Buffers: shared hit=954",
+  "                    ->  Seq Scan on underwriting_score underwriting_score_1 (actual rows=100000 loops=1)",
+  "                          Buffers: shared hit=954",
+  "              SubPlan 1",
+  "                ->  Limit (actual rows=1 loops=3790)",
+  "                      Buffers: shared hit=15160",
+  "                      ->  Index Only Scan Backward using ix_underwriting_score_contract on underwriting_score (actual rows=1 loops=3790)",
+  "                            Index Cond: (contractid = contract.contractid)",
+  "                            Heap Fetches: 3790",
+  "                            Buffers: shared hit=15160",
+  "Planning:",
+  "  Buffers: shared hit=25",
+  "Planning Time: 0.306 ms",
+  "Execution Time: 24.753 ms"
+ ],
+ "plan_final": [
+  "Limit (actual rows=50 loops=1)",
+  "  Buffers: shared hit=494",
+  "  ->  Sort (actual rows=50 loops=1)",
+  "        Sort Key: quoteapplication.reviewflag DESC, contract.quotedate, quoteapplication.contractid",
+  "        Sort Method: top-N heapsort  Memory: 35kB",
+  "        Buffers: shared hit=494",
+  "        ->  Hash Join (actual rows=1895 loops=1)",
+  "              Hash Cond: (contract.productid = product.productid)",
+  "              Buffers: shared hit=494",
+  "              ->  Hash Join (actual rows=1895 loops=1)",
+  "                    Hash Cond: (quoteapplication.contractid = contract.contractid)",
+  "                    Buffers: shared hit=493",
+  "                    ->  Seq Scan on quoteapplication (actual rows=20000 loops=1)",
+  "                          Buffers: shared hit=228",
+  "                    ->  Hash (actual rows=1895 loops=1)",
+  "                          Buckets: 2048  Batches: 1  Memory Usage: 150kB",
+  "                          Buffers: shared hit=265",
+  "                          ->  Bitmap Heap Scan on contract (actual rows=1895 loops=1)",
+  "                                Recheck Cond: ((status)::text = 'Quoted'::text)",
+  "                                Heap Blocks: exact=247",
+  "                                Buffers: shared hit=265",
+  "                                ->  Bitmap Index Scan on ix_contract_quoted (actual rows=1895 loops=1)",
+  "                                      Buffers: shared hit=18",
+  "              ->  Hash (actual rows=5 loops=1)",
+  "                    Buckets: 1024  Batches: 1  Memory Usage: 9kB",
+  "                    Buffers: shared hit=1",
+  "                    ->  Seq Scan on product (actual rows=5 loops=1)",
+  "                          Buffers: shared hit=1",
+  "Planning:",
+  "  Buffers: shared hit=16",
+  "Planning Time: 0.495 ms",
+  "Execution Time: 3.846 ms"
+ ]
+}

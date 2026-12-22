@@ -1,0 +1,16 @@
+*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#172b3b;font:15px "Segoe UI",Arial,sans-serif}
+header{background:#163447;color:#fff;padding:14px 4vw;display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+header strong{font-size:21px}header small{color:#b5d7de;display:block;font-size:12px}nav{flex:1}nav a{color:#fff;margin-right:18px;text-decoration:none}nav a:hover{text-decoration:underline}
+header form{display:flex;gap:8px;align-items:center;font-size:13px}header select{width:auto;padding:5px}header button{margin:0;padding:6px 10px}
+main{max-width:1120px;margin:20px auto;padding:0 20px}h1{font-size:25px;margin:0 0 12px}h2{font-size:17px;margin:0 0 10px}
+.card{background:#fff;padding:16px 18px;border:1px solid #dce4ea;border-radius:8px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.three{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.grid>.card,.three>.card{margin-bottom:0}.grid,.three{margin-bottom:16px}
+label{display:block;margin:8px 0 3px;font-weight:600;font-size:13px}label.inline{font-weight:400;display:inline-block;margin-right:16px}
+input,select,textarea{font:inherit;border:1px solid #b9c8d3;border-radius:5px;padding:7px;width:100%;background:#fff;color:#172b3b}input[type=checkbox]{width:auto}textarea{min-height:84px}
+button{background:#16777d;color:#fff;font:600 14px "Segoe UI",Arial;border:0;padding:9px 15px;border-radius:5px;cursor:pointer;margin-top:10px}button.danger{background:#a4442f}button:disabled{background:#a9b7bf;cursor:default}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #e1e8ed;vertical-align:top}th{background:#edf3f7;color:#33556b}td.n,th.n{text-align:right}
+a{color:#116d77}.sub,small{color:#526d7d;font-size:12.5px}.kpi{font-size:25px;font-weight:700;margin:3px 0}
+.tag{font-weight:600;color:#14715d}.review{font-weight:700;color:#a95315}.off{color:#7a8a94}
+.notice{background:#e7f2f3;border-left:4px solid #247a81;padding:9px 13px;margin-bottom:14px}.flash{background:#e6f4ea;border-left-color:#2e7d4f}.error{background:#fff0ed;border-left-color:#8f3020;color:#8f3020}
+footer{text-align:center;color:#536c7a;margin:22px;font-size:12px}@media(max-width:760px){.grid,.three{grid-template-columns:1fr}table{display:block;overflow:auto}}
+td.nw{white-space:nowrap}form.row{display:flex;gap:6px;align-items:center}form.row button{margin:0;padding:7px 11px}form.row input[name=rate]{width:86px}

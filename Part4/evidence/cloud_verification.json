@@ -1,0 +1,58 @@
+{
+ "date": "2026-12-22 17:05",
+ "host": "aws-1-us-east-2.pooler.supabase.com",
+ "version": "17.12",
+ "deploy_seconds": 4.9,
+ "roles": [
+  {
+   "role": "app_policy",
+   "statement": "SELECT count(*) FROM quoteapplication",
+   "allowed": true
+  },
+  {
+   "role": "app_policy",
+   "statement": "UPDATE product SET baseannualrate = 1",
+   "allowed": false
+  },
+  {
+   "role": "app_policy",
+   "statement": "UPDATE ml.underwriting_model SET state = 'RETIRED'",
+   "allowed": false
+  },
+  {
+   "role": "app_catalog",
+   "statement": "SELECT count(*) FROM product",
+   "allowed": true
+  },
+  {
+   "role": "app_catalog",
+   "statement": "SELECT count(*) FROM party",
+   "allowed": false
+  },
+  {
+   "role": "data_engineer",
+   "statement": "UPDATE contract SET status = 'InForce'",
+   "allowed": false
+  }
+ ],
+ "worklist": {
+  "lazy": {
+   "rows": 50,
+   "statements": 53,
+   "ms": 1832.7
+  },
+  "final": {
+   "rows": 50,
+   "statements": 1,
+   "ms": 35.3
+  }
+ },
+ "round_trip_ms": 34.0,
+ "model": [
+  [
+   "uw-risk-v1.0",
+   "ACTIVE",
+   0.7686
+  ]
+ ]
+}

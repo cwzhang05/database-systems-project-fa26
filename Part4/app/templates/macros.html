@@ -1,0 +1,1 @@
+{% macro routing(flag) %}{% if flag is none %}-{% elif flag %}<span class="review">Priority review</span>{% else %}<span class="tag">Standard review</span>{% endif %}{% endmacro %}

@@ -1,0 +1,9 @@
+SourceID,SourceName,Publisher,HomepageURL,LicenseTerms,RefreshFrequency
+CDC_PLACES,PLACES: Local Data for Better Health,CDC / NCCDPHP,https://www.cdc.gov/places/,Public domain (U.S. Government),Annual
+CHR,County Health Rankings & Roadmaps,University of Wisconsin Population Health Institute,https://www.countyhealthrankings.org/,Free for non-commercial use with attribution,Annual
+CENSUS_ACS,American Community Survey 5-year estimates,U.S. Census Bureau,https://www.census.gov/programs-surveys/acs,Public domain (U.S. Government),Annual
+CENSUS_GEO,2020 ZCTA to County Relationship File,U.S. Census Bureau,https://www.census.gov/geographies/reference-files/time-series/geo/relationship-files.html,Public domain (U.S. Government),Ad hoc
+EPA_AQS,Air Quality System - Annual AQI by County,U.S. EPA,https://aqs.epa.gov/aqsweb/airdata/download_files.html,Public domain (U.S. Government),Annual
+WHO_GHO,Global Health Observatory OData API,World Health Organization,https://www.who.int/data/gho,CC BY-NC-SA 3.0 IGO,Ad hoc
+CDC_MMWR,Morbidity and Mortality Weekly Report,CDC,https://www.cdc.gov/mmwr/,Public domain (U.S. Government),Weekly
+INTERNAL,Internal claims and underwriting documents,Insurance company (synthetic sample),,Confidential / PHI,Daily

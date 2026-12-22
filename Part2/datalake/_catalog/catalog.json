@@ -1,0 +1,421 @@
+{
+ "lake": "insurance-health-lake",
+ "zones": {
+  "raw": "Immutable copies of source files exactly as downloaded; partitioned by source/dataset/ingest_date",
+  "cleansed": "Typed, de-duplicated, column-pruned Parquet; one file per dataset version",
+  "curated": "Business-ready tables keyed by CountyFIPS / Zip that are loaded into the ODS (IndicatorObservation, County, ZipCode)",
+  "documents": "Unstructured files (PDF, HTML, images) referenced by the Document table"
+ },
+ "sources": [
+  {
+   "SourceID": "CDC_PLACES",
+   "SourceName": "PLACES: Local Data for Better Health",
+   "Publisher": "CDC / NCCDPHP",
+   "HomepageURL": "https://www.cdc.gov/places/",
+   "LicenseTerms": "Public domain (U.S. Government)",
+   "RefreshFrequency": "Annual"
+  },
+  {
+   "SourceID": "CHR",
+   "SourceName": "County Health Rankings & Roadmaps",
+   "Publisher": "University of Wisconsin Population Health Institute",
+   "HomepageURL": "https://www.countyhealthrankings.org/",
+   "LicenseTerms": "Free for non-commercial use with attribution",
+   "RefreshFrequency": "Annual"
+  },
+  {
+   "SourceID": "CENSUS_ACS",
+   "SourceName": "American Community Survey 5-year estimates",
+   "Publisher": "U.S. Census Bureau",
+   "HomepageURL": "https://www.census.gov/programs-surveys/acs",
+   "LicenseTerms": "Public domain (U.S. Government)",
+   "RefreshFrequency": "Annual"
+  },
+  {
+   "SourceID": "CENSUS_GEO",
+   "SourceName": "2020 ZCTA to County Relationship File",
+   "Publisher": "U.S. Census Bureau",
+   "HomepageURL": "https://www.census.gov/geographies/reference-files/time-series/geo/relationship-files.html",
+   "LicenseTerms": "Public domain (U.S. Government)",
+   "RefreshFrequency": "Ad hoc"
+  },
+  {
+   "SourceID": "EPA_AQS",
+   "SourceName": "Air Quality System - Annual AQI by County",
+   "Publisher": "U.S. EPA",
+   "HomepageURL": "https://aqs.epa.gov/aqsweb/airdata/download_files.html",
+   "LicenseTerms": "Public domain (U.S. Government)",
+   "RefreshFrequency": "Annual"
+  },
+  {
+   "SourceID": "WHO_GHO",
+   "SourceName": "Global Health Observatory OData API",
+   "Publisher": "World Health Organization",
+   "HomepageURL": "https://www.who.int/data/gho",
+   "LicenseTerms": "CC BY-NC-SA 3.0 IGO",
+   "RefreshFrequency": "Ad hoc"
+  },
+  {
+   "SourceID": "CDC_MMWR",
+   "SourceName": "Morbidity and Mortality Weekly Report",
+   "Publisher": "CDC",
+   "HomepageURL": "https://www.cdc.gov/mmwr/",
+   "LicenseTerms": "Public domain (U.S. Government)",
+   "RefreshFrequency": "Weekly"
+  },
+  {
+   "SourceID": "INTERNAL",
+   "SourceName": "Internal claims and underwriting documents",
+   "Publisher": "Insurance company (synthetic sample)",
+   "HomepageURL": null,
+   "LicenseTerms": "Confidential / PHI",
+   "RefreshFrequency": "Daily"
+  }
+ ],
+ "datasets": [
+  {
+   "key": "places_county",
+   "SourceID": "CDC_PLACES",
+   "DatasetName": "PLACES County Data 2025 release (selected measures)",
+   "DataKind": "Structured",
+   "FileFormat": "CSV",
+   "url": "https://data.cdc.gov/resource/swc5-untb.csv?$where=measureid%20in('CSMOKING','BINGE','LPA','FOODINSECU','MHLTH','DEPRESSION','SLEEP','HIGHCHOL','CHD','STROKE','BPHIGH','DIABETES','OBESITY','CANCER','COPD','CASTHMA')%20AND%20datavaluetypeid='AgeAdjPrv'&$limit=500000",
+   "GeoGrain": "County",
+   "TimeGrain": "Year",
+   "ingest": true,
+   "approx_size": "~15 MB",
+   "factors": "Smoking, drinking, inactivity, diet (food insecurity), emotion, sleep; outcomes for all six chronic diseases"
+  },
+  {
+   "key": "chr_2024",
+   "SourceID": "CHR",
+   "DatasetName": "County Health Rankings analytic data 2024",
+   "DataKind": "Structured",
+   "FileFormat": "CSV",
+   "url": "https://www.countyhealthrankings.org/sites/default/files/media/document/analytic_data2024.csv",
+   "GeoGrain": "County",
+   "TimeGrain": "Year",
+   "ingest": true,
+   "approx_size": "12.8 MB",
+   "factors": "Urbanization (% rural), population aging (% 65+), living standard (median household income)"
+  },
+  {
+   "key": "acs_2022_county",
+   "SourceID": "CENSUS_ACS",
+   "DatasetName": "ACS 2022 5-year: median age, median household income, population by county",
+   "DataKind": "SemiStructured",
+   "FileFormat": "JSON",
+   "url": "https://api.census.gov/data/2022/acs/acs5?get=NAME,B01002_001E,B19013_001E,B01003_001E&for=county:*",
+   "GeoGrain": "County",
+   "TimeGrain": "Year",
+   "ingest": false,
+   "approx_size": "~0.3 MB",
+   "factors": "Population aging, living standard",
+   "note": "Census API now requires a free API key; registered only (age and income taken from CHR instead)"
+  },
+  {
+   "key": "epa_aqi_2023",
+   "SourceID": "EPA_AQS",
+   "DatasetName": "Annual AQI by County 2023",
+   "DataKind": "Structured",
+   "FileFormat": "ZIP/CSV",
+   "url": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_county_2023.zip",
+   "GeoGrain": "County",
+   "TimeGrain": "Year",
+   "ingest": true,
+   "approx_size": "21 KB",
+   "factors": "Environmental exposure (air quality)"
+  },
+  {
+   "key": "zcta_county_2020",
+   "SourceID": "CENSUS_GEO",
+   "DatasetName": "2020 ZCTA to County relationship file",
+   "DataKind": "Structured",
+   "FileFormat": "TXT (pipe-delimited)",
+   "url": "https://www2.census.gov/geo/docs/maps-data/data/rel2020/zcta520/tab20_zcta520_county20_natl.txt",
+   "GeoGrain": "ZIP",
+   "TimeGrain": "Static",
+   "ingest": true,
+   "approx_size": "6.8 MB",
+   "factors": "Join key: customer Zip -> County (links structured customer data to county health data)"
+  },
+  {
+   "key": "who_obesity",
+   "SourceID": "WHO_GHO",
+   "DatasetName": "WHO GHO: prevalence of obesity among adults (NCD_BMI_30A)",
+   "DataKind": "SemiStructured",
+   "FileFormat": "JSON",
+   "url": "https://ghoapi.azureedge.net/api/NCD_BMI_30A",
+   "GeoGrain": "Nation",
+   "TimeGrain": "Year",
+   "ingest": true,
+   "approx_size": "~5 MB",
+   "factors": "Country / globalization context"
+  },
+  {
+   "key": "mmwr_reports",
+   "SourceID": "CDC_MMWR",
+   "DatasetName": "MMWR weekly report pages (sample)",
+   "DataKind": "Unstructured",
+   "FileFormat": "HTML",
+   "url": "https://www.cdc.gov/mmwr/index.html",
+   "GeoGrain": "Nation",
+   "TimeGrain": "Week",
+   "ingest": false,
+   "approx_size": "~0.2 MB",
+   "factors": "Emerging chronic-disease trends (text for NLP)",
+   "note": "cdc.gov returned HTTP 403 to automated download; registered only"
+  }
+ ],
+ "indicators": [
+  [
+   "PLACES_CSMOKING",
+   "Current cigarette smoking among adults",
+   "percent",
+   "SMOKING",
+   null
+  ],
+  [
+   "PLACES_BINGE",
+   "Binge drinking among adults",
+   "percent",
+   "DRINKING",
+   null
+  ],
+  [
+   "PLACES_LPA",
+   "No leisure-time physical activity among adults",
+   "percent",
+   "INACTIVITY",
+   null
+  ],
+  [
+   "PLACES_FOODINSECU",
+   "Food insecurity in the past 12 months",
+   "percent",
+   "DIET",
+   null
+  ],
+  [
+   "PLACES_MHLTH",
+   "Frequent mental distress among adults",
+   "percent",
+   "EMOTION",
+   null
+  ],
+  [
+   "PLACES_DEPRESSION",
+   "Depression among adults",
+   "percent",
+   "EMOTION",
+   null
+  ],
+  [
+   "PLACES_SLEEP",
+   "Short sleep duration among adults",
+   "percent",
+   "SLEEP",
+   null
+  ],
+  [
+   "PLACES_HIGHCHOL",
+   "High cholesterol among adults screened",
+   "percent",
+   null,
+   "HLIP"
+  ],
+  [
+   "PLACES_CHD",
+   "Coronary heart disease among adults",
+   "percent",
+   null,
+   "CVD"
+  ],
+  [
+   "PLACES_STROKE",
+   "Stroke among adults",
+   "percent",
+   null,
+   "CVD"
+  ],
+  [
+   "PLACES_BPHIGH",
+   "High blood pressure among adults",
+   "percent",
+   null,
+   "CVD"
+  ],
+  [
+   "PLACES_DIABETES",
+   "Diagnosed diabetes among adults",
+   "percent",
+   null,
+   "DIAB"
+  ],
+  [
+   "PLACES_OBESITY",
+   "Obesity among adults",
+   "percent",
+   null,
+   "OBES"
+  ],
+  [
+   "PLACES_CANCER",
+   "Cancer (non-skin) or melanoma among adults",
+   "percent",
+   null,
+   "CANC"
+  ],
+  [
+   "PLACES_COPD",
+   "Chronic obstructive pulmonary disease among adults",
+   "percent",
+   null,
+   "CRD"
+  ],
+  [
+   "PLACES_CASTHMA",
+   "Current asthma among adults",
+   "percent",
+   null,
+   "CRD"
+  ],
+  [
+   "CHR_PCT_65PLUS",
+   "Percent of population aged 65 and older",
+   "percent",
+   "AGING",
+   null
+  ],
+  [
+   "CHR_MEDIAN_INCOME",
+   "Median household income",
+   "USD",
+   "LIVING_STD",
+   null
+  ],
+  [
+   "CHR_PCT_RURAL",
+   "Percent of population living in rural areas",
+   "percent",
+   "URBANIZATION",
+   null
+  ],
+  [
+   "EPA_MEDIAN_AQI",
+   "Median daily Air Quality Index",
+   "AQI",
+   "AIRPOLL",
+   null
+  ]
+ ],
+ "risk_factors": [
+  [
+   "INACTIVITY",
+   "Insufficient physical exercise",
+   "Changeable"
+  ],
+  [
+   "DIET",
+   "Unhealthy eating habit",
+   "Changeable"
+  ],
+  [
+   "SMOKING",
+   "Smoking",
+   "Changeable"
+  ],
+  [
+   "DRINKING",
+   "Drinking",
+   "Changeable"
+  ],
+  [
+   "EMOTION",
+   "Unstable emotion status",
+   "Changeable"
+  ],
+  [
+   "AGE",
+   "Age",
+   "Unchangeable"
+  ],
+  [
+   "GENDER",
+   "Gender",
+   "Unchangeable"
+  ],
+  [
+   "HEREDITY",
+   "Heredity",
+   "Unchangeable"
+  ],
+  [
+   "COUNTRY",
+   "Country",
+   "HardToChange"
+  ],
+  [
+   "LIVING_STD",
+   "Living standard",
+   "HardToChange"
+  ],
+  [
+   "SLEEP",
+   "Burn the midnight oil (short sleep)",
+   "Changeable"
+  ],
+  [
+   "GLOBALIZATION",
+   "Globalization",
+   "SocialEnvironmental"
+  ],
+  [
+   "URBANIZATION",
+   "Urbanization",
+   "SocialEnvironmental"
+  ],
+  [
+   "AGING",
+   "Population aging",
+   "SocialEnvironmental"
+  ],
+  [
+   "AIRPOLL",
+   "Air pollution (other factor)",
+   "Other"
+  ]
+ ],
+ "diseases": [
+  [
+   "HLIP",
+   "Hyperlipemia",
+   "E78"
+  ],
+  [
+   "CVD",
+   "Cardiovascular disease",
+   "I00-I99"
+  ],
+  [
+   "DIAB",
+   "Diabetes",
+   "E10-E14"
+  ],
+  [
+   "OBES",
+   "Obesity",
+   "E66"
+  ],
+  [
+   "CANC",
+   "Tumor (cancer)",
+   "C00-D49"
+  ],
+  [
+   "CRD",
+   "Chronic respiratory disease",
+   "J40-J47"
+  ]
+ ]
+}

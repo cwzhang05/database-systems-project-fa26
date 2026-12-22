@@ -1,0 +1,14 @@
+term,coefficient,documents,claim_rate_with,claim_rate_without
+day,0.715,2716,0.272,0.1
+obstructive,0.653,2671,0.27,0.102
+pulmonary,0.653,2671,0.27,0.102
+diabetes,0.323,4833,0.202,0.097
+thirty,0.309,4818,0.205,0.095
+near,0.258,2132,0.131,0.141
+father,0.22,2718,0.267,0.102
+died,0.22,2718,0.267,0.102
+tobacco,-0.68,2039,0.041,0.159
+allergy,-0.579,2144,0.075,0.153
+seasonal,-0.579,2144,0.075,0.153
+unremarkable,-0.564,1994,0.042,0.159
+examination,-0.564,1994,0.042,0.159

@@ -1,0 +1,35 @@
+[
+ {
+  "file": "documents/claims/2026/11/CLM-2026-0001_claim_form.pdf",
+  "DocumentType": "ClaimForm",
+  "MimeType": "application/pdf",
+  "SHA256": "87ddb0a6737e52be7855d87b1a3f70a54e62f0e7ff3538734ba2e14bd274f79b",
+  "SizeBytes": 15947,
+  "ExtractedMetadata": {
+   "ocr_text": "CLAIM FORM (synthetic) | Claim: CLM-2026-0001 | Insured: Keith Sample | Diagnosis: Type 2 diabetes (E11) | Amount claimed: $4,250.00",
+   "synthetic": true
+  }
+ },
+ {
+  "file": "documents/claims/2026/11/CLM-2026-0001_medical_record.png",
+  "DocumentType": "MedicalRecord",
+  "MimeType": "image/png",
+  "SHA256": "14f6b0610bb7e5f9e5a3ca8553703af0ae4e3a9d0259ab94c629438987ae1f7e",
+  "SizeBytes": 10036,
+  "ExtractedMetadata": {
+   "ocr_text": "MEDICAL RECORD SCAN (synthetic) | Patient: Keith Sample | HbA1c 8.1 %  BMI 31.2 | Smoker: former",
+   "synthetic": true
+  }
+ },
+ {
+  "file": "documents/claims/2026/11/UW-2026-0042_questionnaire.pdf",
+  "DocumentType": "UnderwritingQuestionnaire",
+  "MimeType": "application/pdf",
+  "SHA256": "58637225ae0870e7eb006872e799c623197e4a9115679648752f4fdd4f9d9cc9",
+  "SizeBytes": 13704,
+  "ExtractedMetadata": {
+   "ocr_text": "UNDERWRITING QUESTIONNAIRE (synthetic) | Applicant: Daddy Warbucks | Tobacco use: never | Exercise: 3x per week",
+   "synthetic": true
+  }
+ }
+]

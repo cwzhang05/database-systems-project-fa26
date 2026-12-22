@@ -1,0 +1,71 @@
+{
+ "database": "sqlite",
+ "contracts": 20000,
+ "rows": {
+  "party": 20000,
+  "billingaccount": 20000,
+  "contract": 20000,
+  "contractparty": 20000,
+  "contractbenefit": 20000,
+  "quoteline": 20000,
+  "document": 20000,
+  "quoteapplication": 20000,
+  "underwriting_score": 100000,
+  "workflowevent": 40099
+ },
+ "load_seconds": 5.1,
+ "version": "3.38.4",
+ "open_quotes": 1895,
+ "queries": {
+  "worklist_lazy": {
+   "ms": 15.79,
+   "statements": 52
+  },
+  "worklist_history": {
+   "ms": 18.96,
+   "statements": 1
+  },
+  "worklist_final": {
+   "ms": 8.08,
+   "statements": 1
+  },
+  "detail_lazy": {
+   "ms": 5.13,
+   "statements": 16
+  },
+  "detail_final": {
+   "ms": 4.58,
+   "statements": 9
+  },
+  "county_base": {
+   "ms": 4.69,
+   "statements": 1
+  },
+  "county_view": {
+   "ms": 0.23,
+   "statements": 1
+  },
+  "index_without": {
+   "ms": 4.37,
+   "statements": 1
+  },
+  "index_with": {
+   "ms": 6.81,
+   "statements": 1
+  }
+ },
+ "plan_history": [
+  "SCAN contract USING INDEX ix_contract_quoted",
+  "SEARCH product USING INDEX sqlite_autoindex_Product_1 (ProductID=?)",
+  "SEARCH underwriting_score_1 USING INDEX sqlite_autoindex_underwriting_score_1 (scoreid=?)",
+  "CORRELATED SCALAR SUBQUERY 1",
+  "SEARCH underwriting_score USING COVERING INDEX ix_underwriting_score_contract (contractid=?)",
+  "USE TEMP B-TREE FOR ORDER BY"
+ ],
+ "plan_final": [
+  "SCAN contract USING INDEX ix_contract_quoted",
+  "SEARCH quoteapplication USING INDEX sqlite_autoindex_quoteapplication_1 (contractid=?)",
+  "SEARCH product USING INDEX sqlite_autoindex_Product_1 (ProductID=?)",
+  "USE TEMP B-TREE FOR ORDER BY"
+ ]
+}

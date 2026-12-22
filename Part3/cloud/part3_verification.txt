@@ -1,0 +1,243 @@
+Part III deployment - 2026-12-03 12:48:37
+connected to aws-1-us-east-2.pooler.supabase.com, PostgreSQL 17.12, database postgres
+[1/8] Part II found: 3,230 counties, 57,218 indicator observations
+[2/8] 04_physical_design.sql applied (one transaction)
+      loaded ml/lake_results/county_risk_score.csv
+      loaded ml/lake_results/pca_loadings.csv
+[3/8] 05_ml_results.sql applied (one transaction)
+[4/8] 07_cloud_analytics.sql applied (one transaction, 3.9 s): county model trained in the database on 2,956 counties, R2 (held-out states) 0.8605
+[5/8] 06_maintenance_verification.sql
+
+> ANALYZE indicatorobservation   [313 ms]
+(ANALYZE)
+
+> ANALYZE claim   [31 ms]
+(ANALYZE)
+
+> SELECT tablename AS partition, attname, round(correlation::numeric, 3) AS correlation FROM pg_stats WHERE schemaname = 'public' AND tablename LIKE 'observation_y%' AND at   [37 ms]
+partition          attname      correlation
+-----------------  -----------  -----------
+observation_y2022  indicatorid  1.000
+observation_y2023  indicatorid  1.000
+observation_y2024  indicatorid  1.000
+(3 rows)
+
+> CLUSTER indicatorobservation USING ix_obs_indicator_year_county   [505 ms]
+(CLUSTER)
+
+> VACUUM (ANALYZE) indicatorobservation   [354 ms]
+(VACUUM)
+
+> REFRESH MATERIALIZED VIEW mv_county_risk_profile   [111 ms]
+(REFRESH MATERIALIZED VIEW)
+
+> ANALYZE mv_county_risk_profile   [60 ms]
+(ANALYZE)
+
+> SELECT s.tablename AS partition, round(s.correlation::numeric, 3) AS correlation_indicatorid, i.indisclustered AS clustered FROM pg_stats s JOIN pg_class t ON t.relname =   [41 ms]
+partition          correlation_indicatorid  clustered
+-----------------  -----------------------  ---------
+observation_y2022  1.000                    True
+observation_y2023  1.000                    True
+observation_y2024  1.000                    True
+(3 rows)
+
+> SELECT p.relname AS parent, c.relname AS partition, pg_get_expr(c.relpartbound, c.oid) AS bound, c.reltuples::bigint AS rows, c.relpages AS blocks, CASE WHEN c.relpages >   [32 ms]
+parent                partition          bound                                             rows   blocks  rows_per_block  options
+--------------------  -----------------  ------------------------------------------------  -----  ------  --------------  --------------
+claim                 claim_default      DEFAULT                                           0      0                       fillfactor=90
+claim                 claim_y2024        FOR VALUES FROM ('2024-01-01') TO ('2025-01-01')  0      0                       fillfactor=90
+claim                 claim_y2025        FOR VALUES FROM ('2025-01-01') TO ('2026-01-01')  0      0                       fillfactor=90
+claim                 claim_y2026        FOR VALUES FROM ('2026-01-01') TO ('2027-01-01')  0      0                       fillfactor=90
+claim                 claim_y2027        FOR VALUES FROM ('2027-01-01') TO ('2028-01-01')  0      0                       fillfactor=90
+indicatorobservation  observation_other  DEFAULT                                           0      0                       fillfactor=100
+indicatorobservation  observation_y2022  FOR VALUES IN ('2022')                            3143   33      95.2            fillfactor=100
+indicatorobservation  observation_y2023  FOR VALUES IN ('2023')                            44647  457     97.7            fillfactor=100
+indicatorobservation  observation_y2024  FOR VALUES IN ('2024')                            9428   82      115.0           fillfactor=100
+(9 rows)
+
+> SELECT tablename, sum(avg_width) AS avg_data_bytes FROM pg_stats WHERE schemaname = 'public' AND tablename = 'observation_y2023' GROUP BY tablename   [29 ms]
+tablename          avg_data_bytes
+-----------------  --------------
+observation_y2023  48
+(1 rows)
+
+> EXPLAIN (ANALYZE, BUFFERS, COSTS ON, TIMING OFF, SUMMARY ON) SELECT countyfips, value FROM indicatorobservation WHERE indicatorid = 'PLACES_DIABETES' AND datayear = 2023   [49 ms]
+Index Only Scan using observation_y2023_indicatorid_datayear_countyfips_value_idx on observation_y2023 indicatorobservation  (cost=0.41..80.14 rows=2941 width=12) (actual rows=2956 loops=1)
+  Index Cond: ((indicatorid = 'PLACES_DIABETES'::text) AND (datayear = 2023))
+  Heap Fetches: 0
+  Buffers: shared hit=1 read=20
+Planning:
+  Buffers: shared hit=6
+Planning Time: 0.201 ms
+Execution Time: 1.501 ms
+
+> EXPLAIN (ANALYZE, COSTS ON, TIMING OFF, SUMMARY ON) SELECT indicatorid, datayear, value FROM indicatorobservation WHERE countyfips = '36061'   [33 ms]
+Append  (cost=0.28..25.12 rows=20 width=25) (actual rows=20 loops=1)
+  ->  Index Scan using observation_y2022_countyfips_datayear_idx on observation_y2022 indicatorobservation_1  (cost=0.28..2.50 rows=1 width=21) (actual rows=1 loops=1)
+        Index Cond: (countyfips = '36061'::bpchar)
+  ->  Bitmap Heap Scan on observation_y2023 indicatorobservation_2  (cost=1.51..17.92 rows=15 width=22) (actual rows=16 loops=1)
+        Recheck Cond: (countyfips = '36061'::bpchar)
+        Heap Blocks: exact=16
+        ->  Bitmap Index Scan on observation_y2023_countyfips_datayear_idx  (cost=0.00..1.50 rows=15 width=0) (actual rows=16 loops=1)
+              Index Cond: (countyfips = '36061'::bpchar)
+  ->  Index Scan using observation_y2024_countyfips_datayear_idx on observation_y2024 indicatorobservation_3  (cost=0.29..4.60 rows=3 width=23) (actual rows=3 loops=1)
+        Index Cond: (countyfips = '36061'::bpchar)
+  ->  Seq Scan on observation_other indicatorobservation_4  (cost=0.00..0.00 rows=1 width=96) (actual rows=0 loops=1)
+        Filter: (countyfips = '36061'::bpchar)
+Planning Time: 0.258 ms
+Execution Time: 2.434 ms
+
+> EXPLAIN (ANALYZE, COSTS ON, TIMING OFF, SUMMARY ON) SELECT c.countyname, o.indicatorid, o.value FROM county c JOIN indicatorobservation o ON o.countyfips = c.countyfips W   [35 ms]
+Nested Loop  (cost=0.57..608.30 rows=857 width=28) (actual rows=957 loops=1)
+  ->  Index Scan using ix_county_statecode on county c  (cost=0.28..5.71 rows=62 width=14) (actual rows=62 loops=1)
+        Index Cond: (statecode = 'NY'::bpchar)
+  ->  Index Scan using observation_y2023_countyfips_datayear_idx on observation_y2023 o  (cost=0.29..9.57 rows=15 width=26) (actual rows=15 loops=62)
+        Index Cond: ((countyfips = c.countyfips) AND (datayear = 2023))
+Planning Time: 1.269 ms
+Execution Time: 2.615 ms
+
+> SET enable_seqscan = off   [30 ms]
+(SET)
+
+> EXPLAIN SELECT claimnumber, claimdate, claimedamount, status FROM claim WHERE benefitid = 1001 AND claimdate BETWEEN DATE '2026-01-01' AND DATE '2026-03-31'   [36 ms]
+Index Scan using claim_y2026_benefitid_claimdate_idx on claim_y2026 claim  (cost=0.12..2.35 rows=1 width=158)
+  Index Cond: ((benefitid = 1001) AND (claimdate >= '2026-01-01'::date) AND (claimdate <= '2026-03-31'::date))
+
+> EXPLAIN SELECT contractid, quotedate, productid FROM contract WHERE status = 'Quoted' ORDER BY quotedate LIMIT 50   [28 ms]
+Limit  (cost=0.12..2.34 rows=1 width=20)
+  ->  Index Only Scan using ix_contract_quoted on contract  (cost=0.12..2.34 rows=1 width=20)
+
+> EXPLAIN SELECT documentid FROM document WHERE sha256 = '9f2c4e3a1b7d8c6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e'   [32 ms]
+Index Scan using ix_document_sha256_hash on document  (cost=0.00..2.22 rows=1 width=8)
+  Index Cond: (sha256 = '9f2c4e3a1b7d8c6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e'::bpchar)
+
+> RESET enable_seqscan   [28 ms]
+(RESET)
+
+> SELECT t.relname AS table_name, i.relname AS index_name, am.amname AS method, pg_size_pretty(CASE WHEN i.relkind = 'I' THEN (SELECT sum(pg_relation_size(relid)) FROM pg_p   [36 ms]
+table_name              index_name                         method  size
+----------------------  ---------------------------------  ------  ----------
+claim                   claim_claimnumber_key              btree   40 kB
+claim                   claim_pkey                         btree   40 kB
+claim                   ix_claim_benefit_date              btree   40 kB
+claim                   ix_claim_claimantpartyid           btree   40 kB
+claim                   ix_claim_claimid                   btree   40 kB
+claim                   ix_claim_diseasecode               btree   40 kB
+claim                   ix_claim_insuredpartyid            btree   40 kB
+contract                contract_contractnumber_key        btree   8192 bytes
+contract                contract_pkey                      btree   8192 bytes
+contract                ix_contract_accountid              btree   8192 bytes
+contract                ix_contract_billingaccountid       btree   8192 bytes
+contract                ix_contract_productid              btree   8192 bytes
+contract                ix_contract_quoted                 btree   8192 bytes
+county_risk_score       county_risk_score_pkey             btree   408 kB
+county_risk_score       ix_county_risk_score_model         btree   64 kB
+document                document_pkey                      btree   8192 bytes
+document                document_storageuri_key            btree   8192 bytes
+document                ix_document_claimid                btree   8192 bytes
+document                ix_document_contractid             btree   8192 bytes
+document                ix_document_metadata               gin     16 kB
+document                ix_document_partyid                btree   8192 bytes
+document                ix_document_sha256_hash            hash    32 kB
+indicatorobservation    indicatorobservation_pkey          btree   2408 kB
+indicatorobservation    ix_indicatorobservation_datasetid  btree   448 kB
+indicatorobservation    ix_obs_county_year                 btree   1312 kB
+indicatorobservation    ix_obs_indicator_year_county       btree   2912 kB
+model_registry          ix_model_registry_datasetid        btree   16 kB
+model_registry          model_registry_pkey                btree   16 kB
+mv_county_risk_profile  ix_mv_county_risk_profile_state    btree   104 kB
+mv_county_risk_profile  ux_mv_county_risk_profile          btree   88 kB
+pca_loading             ix_pca_loading_indicatorid         btree   16 kB
+pca_loading             pca_loading_pkey                   btree   16 kB
+(32 rows)
+
+> SELECT c.conrelid::regclass AS table_name, c.conname FROM pg_constraint c WHERE c.contype = 'f' AND c.connamespace IN ('public'::regnamespace, 'ml'::regnamespace) AND NOT   [31 ms]
+table_name  conname
+----------  -------
+(0 rows)
+
+> SELECT modelversion, datasource, metricname, metricvalue, datasetid FROM ml.model_registry ORDER BY 1   [32 ms]
+modelversion            datasource  metricname            metricvalue  datasetid
+----------------------  ----------  --------------------  -----------  ---------
+county-diab-cloud-v1.0  lake        R2 (held-out states)  0.8605       14
+county-diab-v1.0        lake        R2 (held-out states)  0.8650       14
+county-segment-v1.0     lake        silhouette            0.2338       14
+uw-risk-v1.0            synthetic   ROC-AUC (test)        0.7686
+(4 rows)
+
+> SELECT risk_tier, count(*) AS counties, round(avg(observed_diabetes), 2) AS avg_observed, round(avg(predicted_diabetes), 2) AS avg_predicted FROM ml.county_risk_score WHE   [34 ms]
+risk_tier  counties  avg_observed  avg_predicted
+---------  --------  ------------  -------------
+Low        985       9.06          8.96
+Medium     985       10.81         10.92
+High       986       13.63         13.59
+(3 rows)
+
+> SELECT statecode, count(*) AS counties, round(100.0 * count(*) FILTER (WHERE risk_tier = 'High') / count(*), 0) AS high_tier_pct FROM mv_county_risk_profile WHERE risk_ti   [32 ms]
+statecode  counties  high_tier_pct
+---------  --------  -------------
+MS         82        96
+LA         64        88
+AL         67        87
+AR         75        87
+OK         77        86
+WV         55        78
+(6 rows)
+
+> SELECT (SELECT count(*) FROM mv_county_risk_profile) AS mv_rows, (SELECT count(*) FROM ml.county_risk_score WHERE modelversion = 'county-diab-cloud-v1.0') AS county_score   [31 ms]
+mv_rows  county_scores  pca_loadings
+-------  -------------  ------------
+3230     2956           65
+(1 rows)
+
+> SELECT f.fold, count(*) AS counties, count(DISTINCT f.statecode) AS states FROM ml.county_feature f GROUP BY f.fold ORDER BY f.fold   [31 ms]
+fold  counties  states
+----  --------  ------
+1     592       9
+2     589       10
+3     590       10
+4     591       10
+5     594       10
+(5 rows)
+
+> SELECT round(corr(l.predicted_diabetes, c.predicted_diabetes)::numeric, 4) AS corr_predictions, round(avg(abs(l.predicted_diabetes - c.predicted_diabetes)), 3) AS mean_ab   [38 ms]
+corr_predictions  mean_abs_difference  same_tier_pct
+----------------  -------------------  -------------
+0.9991            0.045                98.7
+(1 rows)
+
+> SELECT l.component, l.explained_variance AS local_variance, c.explained_variance AS cloud_variance, max(abs(l.loading - c.loading)) AS max_loading_difference FROM ml.pca_   [33 ms]
+component  local_variance  cloud_variance  max_loading_difference
+---------  --------------  --------------  ----------------------
+1          0.5097          0.5097          0.0000
+2          0.1542          0.1542          0.0000
+3          0.0935          0.0935          0.0000
+4          0.0609          0.0609          0.0000
+5          0.0467          0.0467          0.0000
+(5 rows)
+
+> SELECT d.indicatorid, round(corr(f.x[d.position], f.y)::numeric, 3) AS corr_with_diabetes, count(f.x[d.position]) AS counties FROM ml.county_feature f CROSS JOIN ml.featu   [47 ms]
+indicatorid        corr_with_diabetes  counties
+-----------------  ------------------  --------
+PLACES_FOODINSECU  0.937               2299
+PLACES_BPHIGH      0.876               2956
+PLACES_LPA         0.873               2956
+PLACES_SLEEP       0.744               2956
+CHR_MEDIAN_INCOME  -0.699              2946
+PLACES_CSMOKING    0.683               2956
+PLACES_OBESITY     0.683               2956
+PLACES_BINGE       -0.651              2956
+PLACES_HIGHCHOL    0.609               2956
+PLACES_MHLTH       0.593               2956
+CHR_PCT_65PLUS     -0.233              2947
+CHR_PCT_RURAL      0.113               2947
+PLACES_DEPRESSION  0.017               2956
+(13 rows)
+
+[6/8] county dashboard query for one state (server execution time, median of 5):
+      base tables            9.56 ms
+      materialized view      0.13 ms
+      speed-up               74.1 x
+[7/8] revoked REST API access for roles: authenticated, anon (schemas public, ml)
+[8/8] SUPABASE_URL / SUPABASE_KEY not set: ML files not uploaded to Storage

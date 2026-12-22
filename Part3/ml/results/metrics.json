@@ -1,0 +1,37 @@
+{
+  "data": {
+    "contracts": 12000,
+    "train": 8400,
+    "test": 3600,
+    "base_rate_test": 0.1392,
+    "source": "synthetic (make_sample_data.py)"
+  },
+  "selected_model": "Logistic regression - structured + text",
+  "model_version": "uw-risk-v1.0",
+  "review_share": 0.1,
+  "review_cutoff": 0.3045,
+  "comparison": [
+    {
+      "model": "Logistic regression - structured only",
+      "roc_auc": 0.657,
+      "precision_top10": 0.2778,
+      "recall_top10": 0.1996,
+      "lift_top10": 2.0
+    },
+    {
+      "model": "Logistic regression - structured + text",
+      "roc_auc": 0.7686,
+      "precision_top10": 0.4333,
+      "recall_top10": 0.3114,
+      "lift_top10": 3.11
+    },
+    {
+      "model": "Random forest - structured + text",
+      "roc_auc": 0.749,
+      "precision_top10": 0.3889,
+      "recall_top10": 0.2794,
+      "lift_top10": 2.79
+    }
+  ],
+  "text_features": 95
+}

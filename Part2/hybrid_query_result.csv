@@ -1,0 +1,4 @@
+DocumentID,DocumentType,ClaimNumber,Party,County,StorageURI,MimeType,Sensitivity,SHA256Prefix
+1,ClaimForm,CLM-2026-0001,Keith Sample,"Muscogee, GA",lake/documents/claims/2026/11/CLM-2026-0001_claim_form.pdf,application/pdf,PHI,87ddb0a6737e
+2,MedicalRecord,CLM-2026-0001,Keith Sample,"Muscogee, GA",lake/documents/claims/2026/11/CLM-2026-0001_medical_record.png,image/png,PHI,14f6b0610bb7
+3,UnderwritingQuestionnaire,-,Daddy Warbucks,"Muscogee, GA",lake/documents/claims/2026/11/UW-2026-0042_questionnaire.pdf,application/pdf,PHI,58637225ae08
